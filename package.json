@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "build": "next build",
-    "dev": "rimraf .source && next dev --turbo",
-    "start": "rimraf .source && next start",
+    "dev": "rimraf .source && next dev --turbo -p 3001",
+    "start": "rimraf .source && next start -p 3001",
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
