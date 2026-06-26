@@ -1,73 +1,247 @@
 ---
 title: SDK
-description: Integra Flux en tu aplicación con el SDK.
+description: Integra Flux en tu aplicación con el SDK oficial.
 ---
 
-El SDK de Flux permite evaluar feature flags en tu aplicación con latencia mínima. Soporta cache local, ETag para condicional GET, y Server-Sent Events para actualizaciones en tiempo real.
+El SDK de Flux (`@magomzr/flux-sdk`) permite evaluar feature flags en tu aplicación con latencia mínima. Usa un modelo on-demand: carga las flags una vez al inicializar, y las refresca manualmente cuando tu app lo necesite. Toda lectura posterior es instantánea — desde cache local, sin red.
 
 ## Instalación
 
 ```bash
-npm install @flux/js
+npm install @magomzr/flux-sdk
 ```
 
 ## Uso básico
 
 ```typescript
-import { FluxClient } from "@flux/js";
+import { FluxClient } from "@magomzr/flux-sdk";
 
-const flux = new FluxClient({
+const client = new FluxClient({
   apiKey: "tu-sdk-api-key",
   baseUrl: "https://tu-instancia-flux.com",
+  defaults: {
+    "my-feature": false,
+  },
 });
 
-await flux.initialize();
+await client.initialize();
 
-if (flux.isEnabled("nueva-funcionalidad")) {
-  // mostrar la nueva funcionalidad
+// Boolean flag — ¿está habilitada?
+client.isEnabled("my-feature"); // true | false
+
+// String/number/json flag — obtener el valor
+client.getVariant<string>("banner_text"); // string | null
+
+// Flag con metadatos completos
+client.getFlag("my-feature"); // Flag | null
+
+// Todas las flags
+client.getAllFlags(); // FlagMap
+```
+
+## Modelo on-demand (refresh manual)
+
+El SDK **no** hace polling por defecto. Llamas a `refresh()` cuando tiene sentido en tu app:
+
+```typescript
+// Refresca las flags desde el servidor
+await client.refresh();
+```
+
+Momentos ideales para llamar `refresh()`:
+
+- Al navegar entre páginas
+- Después de login / cambio de usuario
+- Al regresar de background (mobile)
+- En un botón manual de "actualizar"
+
+`refresh()` usa ETag — si nada cambió en el servidor, no se transfiere data (304 Not Modified). Es barato llamarlo frecuentemente.
+
+## Configuración
+
+| Opción        | Tipo       | Requerido | Default        | Descripción                                               |
+| ------------- | ---------- | --------- | -------------- | --------------------------------------------------------- |
+| `apiKey`      | `string`   | ✓         | —              | SDK API key del ambiente                                  |
+| `baseUrl`     | `string`   | ✓         | —              | URL base del servidor Flux                                |
+| `defaults`    | `object`   | —         | `{}`           | Valores por defecto por flag key                          |
+| `onUpdate`    | `function` | —         | —              | Callback ejecutado después de cada fetch exitoso          |
+| `autoRefresh` | `number`   | —         | `0` (disabled) | Intervalo en ms para refresh automático en background     |
+
+## onUpdate — reaccionar a cambios
+
+El callback `onUpdate` se ejecuta después de cada fetch exitoso (ya sea desde `initialize()`, `refresh()`, o `autoRefresh`). Úsalo para sincronizar el estado de tu app:
+
+```typescript
+const client = new FluxClient({
+  apiKey: "tu-sdk-api-key",
+  baseUrl: "https://tu-instancia-flux.com",
+  onUpdate: (flags) => {
+    console.log("Flags actualizadas:", Object.keys(flags).length);
+    // Trigger re-renders, actualizar signals, etc.
+  },
+});
+```
+
+## Auto-refresh (opt-in)
+
+Si necesitas que las flags se actualicen sin llamadas manuales, habilita `autoRefresh`:
+
+```typescript
+const client = new FluxClient({
+  apiKey: "tu-sdk-api-key",
+  baseUrl: "https://tu-instancia-flux.com",
+  autoRefresh: 60_000, // refresh cada 60s en background
+});
+```
+
+Está deshabilitado por defecto. Para la mayoría de casos, `refresh()` manual es preferible — menos carga y más control.
+
+## API del cliente
+
+| Método                     | Retorna            | Descripción                                  |
+| -------------------------- | ------------------ | -------------------------------------------- |
+| `initialize()`            | `Promise<void>`    | Carga flags del servidor. Llamar una vez.    |
+| `refresh()`               | `Promise<void>`    | Refresca flags (ETag-based).                 |
+| `isEnabled(key)`          | `boolean`          | Flag boolean habilitada/deshabilitada.       |
+| `getVariant<T>(key)`      | `T \| null`        | Valor de flag no-boolean (string/number/json). |
+| `getFlag(key)`            | `Flag \| null`     | Flag completa con metadatos.                 |
+| `getAllFlags()`           | `FlagMap`           | Mapa de todas las flags en cache.            |
+| `isReady()`              | `boolean`           | `true` si el cliente fue inicializado.       |
+| `destroy()`              | `void`              | Detiene auto-refresh y limpia recursos.      |
+
+## Tipos
+
+```typescript
+interface Flag {
+  key: string;
+  enabled: boolean;
+  value: string | number | boolean | object | null;
+  type: "boolean" | "string" | "number" | "json";
 }
+
+type FlagMap = Record<string, Flag>;
 ```
 
-## Tiempo real (SSE)
+### Interpretación de flags por tipo
+
+| Tipo      | `enabled`       | `value`                        |
+| --------- | --------------- | ------------------------------ |
+| `boolean` | **es** el valor | siempre `null`                 |
+| `string`  | controla si está activa | contenido textual       |
+| `number`  | controla si está activa | contenido numérico      |
+| `json`    | controla si está activa | objeto serializado como string |
+
+Para boolean flags usa `isEnabled(key)`. Para las demás usa `getVariant<T>(key)` — retorna `null` si la flag está deshabilitada.
+
+## Integración con Angular
+
+### 1. Configurar en `app.config.ts`
 
 ```typescript
-const flux = new FluxClient({
-  apiKey: "tu-sdk-api-key",
-  baseUrl: "https://tu-instancia-flux.com",
-  realtime: true, // habilita SSE
-});
-
-flux.on("change", (flags) => {
-  console.log("Flags actualizados:", flags);
-});
-```
-
-## Angular
-
-```bash
-npm install @flux/angular
-```
-
-```typescript
-import { provideFlux } from "@flux/angular";
+import {
+  ApplicationConfig,
+  provideAppInitializer,
+  inject,
+} from "@angular/core";
+import { FluxClient } from "@magomzr/flux-sdk";
+import { environment } from "./environments/environment";
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideFlux({
-      apiKey: "tu-sdk-api-key",
-      baseUrl: "https://tu-instancia-flux.com",
+    {
+      provide: FluxClient,
+      useFactory: () =>
+        new FluxClient({
+          apiKey: environment.fluxApiKey,
+          baseUrl: environment.fluxBaseUrl,
+        }),
+    },
+    provideAppInitializer(async () => {
+      await inject(FluxClient).initialize();
     }),
   ],
 };
 ```
 
+`FluxClient` se registra como singleton — una sola instancia compartida por toda la app.
+
+### 2. Usar en componentes
+
 ```typescript
-import { FluxService } from '@flux/angular';
+import { Component, inject } from "@angular/core";
+import { FluxClient } from "@magomzr/flux-sdk";
 
-@Component({ ... })
-export class MyComponent {
-  private flux = inject(FluxService);
+@Component({
+  selector: "app-feature",
+  template: `
+    @if (showNewUi) {
+      <app-new-ui />
+    } @else {
+      <app-legacy-ui />
+    }
+  `,
+})
+export class FeatureComponent {
+  private flux = inject(FluxClient);
 
-  showFeature = this.flux.isEnabled('nueva-funcionalidad');
+  showNewUi = this.flux.isEnabled("new_ui");
+  title = this.flux.getVariant<string>("app_title") ?? "Default";
 }
+```
+
+### 3. Refresh en navegación
+
+```typescript
+import { inject } from "@angular/core";
+import { Router, NavigationEnd } from "@angular/router";
+import { FluxClient } from "@magomzr/flux-sdk";
+import { filter } from "rxjs";
+
+// En app.component.ts o un root component:
+const router = inject(Router);
+const flux = inject(FluxClient);
+
+router.events
+  .pipe(filter((e) => e instanceof NavigationEnd))
+  .subscribe(() => flux.refresh());
+```
+
+Esto refresca flags en cada navegación — barato (ETag), y asegura que el usuario siempre tenga la configuración más reciente sin polling.
+
+### 4. Reactivo con signals
+
+```typescript
+import { signal, computed } from "@angular/core";
+import { FluxClient, FlagMap } from "@magomzr/flux-sdk";
+
+// En un servicio o app.config.ts:
+const flagsSignal = signal<FlagMap>({});
+
+const client = new FluxClient({
+  apiKey: environment.fluxApiKey,
+  baseUrl: environment.fluxBaseUrl,
+  onUpdate: (flags) => flagsSignal.set(flags),
+});
+```
+
+Ahora `flagsSignal` es reactivo — cualquier componente que lo use con `computed()` se re-renderiza automáticamente cuando las flags cambien después de un `refresh()`.
+
+```typescript
+@Component({
+  template: `<h1>{{ title() }}</h1>`,
+})
+export class AppComponent {
+  private flags = inject(FLAGS_SIGNAL); // tu InjectionToken
+  title = computed(() => {
+    const flag = this.flags()["app_title"];
+    return flag?.enabled ? (flag.value as string) : "Default Title";
+  });
+}
+```
+
+## Cleanup
+
+```typescript
+// Cuando ya no necesites el cliente (e.g. al destruir la app)
+client.destroy();
 ```

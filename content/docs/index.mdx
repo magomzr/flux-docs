@@ -9,8 +9,9 @@ Flux es una plataforma SaaS multi-tenant para gestionar feature flags en tus pro
 
 - **Control sin deploy** — Cambia lo que está activo en producción sin tocar código ni hacer rollback.
 - **Multi-tenant** — Cada tenant tiene sus proyectos, ambientes y flags aislados.
-- **SDK liviano** — Evaluación de flags en milisegundos con cache en memoria y soporte ETag.
-- **Tiempo real** — Cambios propagados vía Server-Sent Events (SSE) sin polling.
+- **SDK liviano** — Evaluación de flags en milisegundos con cache en memoria y ETag conditional GET.
+- **On-demand** — El SDK carga flags una vez y refresca cuando tu app lo decide, sin polling innecesario.
+- **SSE disponible** — Cambios en tiempo real vía Server-Sent Events para planes Studio+.
 
 ## Stack
 

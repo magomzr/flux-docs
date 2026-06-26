@@ -1,0 +1,88 @@
+---
+title: Roles y Permisos
+description: Sistema de control de acceso basado en roles y permission strings.
+---
+
+Flux usa un modelo de autorización basado en **permission strings**. Cada usuario tiene un rol que le otorga un set de permisos, y cada endpoint requiere uno o más permisos específicos.
+
+## Roles disponibles
+
+| Rol             | Alcance   | Descripción                                          |
+| --------------- | --------- | ---------------------------------------------------- |
+| `super_admin`   | Global    | Acceso total a la plataforma y todos los tenants     |
+| `tenant_admin`  | Tenant    | Administración completa dentro de su tenant          |
+| `editor`        | Tenant    | Gestión de flags, ambientes y SDK keys               |
+| `viewer`        | Tenant    | Solo lectura de todos los recursos del tenant        |
+
+## Permisos por rol
+
+### super_admin
+
+Todos los permisos de todos los tenants. Puede:
+- Crear y eliminar tenants
+- Gestionar planes y billing
+- Suscribir tenants a planes
+- Administrar usuarios de cualquier tenant
+
+### tenant_admin
+
+Permisos completos dentro de su tenant:
+- `tenant:read`, `tenant:update`
+- `project:read`, `project:write`
+- `environment:read`, `environment:write`
+- `flag:read`, `flag:write`, `flag:publish`
+- `user:read`, `user:write`, `user:delete`
+- `billing:read`
+- `audit:read`
+
+### editor
+
+Permisos operativos para el día a día:
+- `project:read`
+- `environment:read`, `environment:write`
+- `flag:read`, `flag:write`, `flag:publish`
+- `audit:read`
+
+### viewer
+
+Solo lectura:
+- `project:read`
+- `environment:read`
+- `flag:read`
+- `audit:read`
+
+## Cómo funciona la autorización
+
+Cada request pasa por tres guards en secuencia:
+
+1. **JwtAuthGuard** — Verifica que el token JWT es válido y no expirado.
+2. **PermissionsGuard** — Verifica que el usuario tiene los permisos requeridos por el endpoint (via decorador `@RequirePerms`).
+3. **TenantGuard** — Verifica que el recurso solicitado pertenece al tenant del usuario. Previene acceso cross-tenant.
+
+Si alguno falla, la request se rechaza con `401` o `403`.
+
+## Aislamiento multi-tenant
+
+El `TenantGuard` es la pieza clave de seguridad. Verifica ownership a través de diferentes vías:
+
+- **Directo**: el `tenantId` en la URL coincide con el tenant del usuario
+- **Via project**: el proyecto solicitado pertenece al tenant del usuario
+- **Via environment**: el ambiente pertenece a un proyecto del tenant del usuario
+- **Via flag**: la flag pertenece a un proyecto del tenant del usuario
+
+Esto asegura que incluso si alguien manipula un UUID en la URL, no pueda acceder a recursos de otro tenant.
+
+## Gestión de usuarios
+
+Los usuarios se gestionan por tenant desde el dashboard:
+
+- Un `super_admin` o `tenant_admin` puede crear usuarios con cualquier rol (hasta su propio nivel).
+- Al crear un tenant, se genera automáticamente un usuario `tenant_admin` asociado.
+- El reset de password lo hace el admin — el usuario recibe la nueva contraseña y puede cambiarla desde `/users/me/password`.
+
+## Buenas prácticas
+
+- Usa `viewer` para stakeholders que solo necesitan ver el estado de las flags.
+- Usa `editor` para desarrolladores que gestionan flags en su día a día.
+- Reserva `tenant_admin` para una o dos personas por equipo.
+- El `super_admin` es solo para quien administra la plataforma.

@@ -1,0 +1,62 @@
+---
+title: Billing y Planes
+description: Planes, límites, uso y suscripciones en Flux.
+---
+
+Flux ofrece un modelo de pricing diseñado para escalar contigo: comienza gratis, escala cuando lo necesites.
+
+## Planes
+
+| Plan      | Precio              | Ideal para                          |
+| --------- | ------------------- | ----------------------------------- |
+| **Starter** | $0/mes            | Side projects, MVPs, evaluación     |
+| **Studio**  | $49/mes (flat)    | Equipos en producción               |
+| **Scale**   | $99/mes + overage | Aplicaciones de alto tráfico        |
+
+## Límites por plan
+
+| Recurso               | Starter  | Studio   | Scale       |
+| --------------------- | -------- | -------- | ----------- |
+| Proyectos             | 1        | 10       | Ilimitados  |
+| Ambientes / proyecto  | 2        | 5        | Ilimitados  |
+| Flags / proyecto      | 10       | 100      | Ilimitados  |
+| Evaluaciones / mes    | 10,000   | 500,000  | 5,000,000+  |
+| SSE (tiempo real)     | ✗        | ✓        | ✓           |
+
+## Evaluaciones
+
+Una "evaluación" es cada request al endpoint `GET /sdk/flags` o `GET /sdk/flags/:key`. El SDK hace una evaluación por cada llamada a `refresh()` o `initialize()`.
+
+Las lecturas locales (`isEnabled()`, `getVariant()`, etc.) no cuentan como evaluaciones — son lecturas de cache en memoria.
+
+## Overage (solo Scale)
+
+Si superas las 5,000,000 evaluaciones/mes en el plan Scale, se cobra overage por bloque adicional. El dashboard muestra el uso actual y una proyección para el fin del ciclo de facturación.
+
+## Suscripción
+
+Un super_admin suscribe cada tenant a un plan desde el dashboard:
+
+1. Ve a **Tenants** → selecciona el tenant
+2. En la sección **Billing** → **Subscribe**
+3. Selecciona el plan
+
+El plan se activa inmediatamente. Al cambiar de plan, se crea una nueva suscripción y la anterior se cierra.
+
+## Uso y forecast
+
+El dashboard de billing muestra:
+
+- **Uso actual**: evaluaciones consumidas en el periodo actual
+- **Proyección**: estimación de evaluaciones al fin de mes basada en el ritmo actual
+- **Historial**: uso de los últimos 6 meses
+
+La verificación de límites se hace en tiempo real al crear proyectos, ambientes y flags. Si el tenant excede su plan, la operación se rechaza con `403 Forbidden`.
+
+## Calculadora de costos
+
+```
+GET /billing/estimate?planId=scale&evaluations=8000000
+```
+
+Devuelve el costo estimado incluyendo overage.

@@ -1,20 +1,23 @@
 ---
 title: Conceptos
-description: Modelo de datos y jerarquía de entidades en Flux.
+description: Modelo de datos, jerarquía de entidades y comportamiento en Flux.
 ---
 
 ## Jerarquía
 
 ```
 Tenant
+├── Users (con roles y permisos)
+├── Billing (plan + suscripción)
 └── Project
     └── Environment
-        └── Flag Value
+        ├── SDK Keys
+        └── Flag Values
 ```
 
 ## Tenant
 
-Un tenant es la unidad de aislamiento principal. Cada tenant tiene sus propios proyectos, usuarios y configuración de billing.
+Un tenant es la unidad de aislamiento principal. Cada tenant tiene sus propios proyectos, usuarios, configuración de billing y audit log. El modelo es single-database multi-tenant con `tenant_id` como filtro en cada query.
 
 ## Project
 
@@ -22,16 +25,83 @@ Un proyecto agrupa los feature flags de una aplicación o servicio. Un tenant pu
 
 ## Environment
 
-Cada proyecto tiene uno o más ambientes (por ejemplo: `development`, `staging`, `production`). Los flags se evalúan por ambiente — puedes tener un flag activo en staging pero apagado en producción.
+Cada proyecto tiene uno o más ambientes (por ejemplo: `Development`, `Staging`, `Production`). Los flags se evalúan por ambiente — puedes tener un flag activo en staging pero apagado en producción.
+
+Al crear un nuevo ambiente, se generan automáticamente `flag_values` para todas las flags existentes del proyecto (deshabilitadas por defecto).
 
 ## Flag
 
-Un feature flag es un interruptor con nombre que controla si una funcionalidad está habilitada. Los flags son globales al proyecto, pero su **valor** depende del ambiente.
+Un feature flag es un identificador con un tipo asociado. Los flags son globales al proyecto, pero su **valor** depende del ambiente.
+
+### Tipos de flag
+
+| Tipo      | `enabled`                    | `value`                                   | Ejemplo de uso                     |
+| --------- | ---------------------------- | ----------------------------------------- | ---------------------------------- |
+| `boolean` | **es** el valor de la flag   | siempre `null`                            | Mostrar/ocultar una feature        |
+| `string`  | controla si está activa      | contenido textual                         | Texto de un banner, títulos        |
+| `number`  | controla si está activa      | contenido numérico                        | Porcentaje de rollout, max items   |
+| `json`    | controla si está activa      | objeto serializado como string            | Configuración compleja             |
+
+Para boolean flags: `enabled` es toda la información. Para los demás tipos: `enabled` es el interruptor, `value` es el contenido.
 
 ## Flag Value
 
-El estado concreto de un flag en un ambiente específico: activo o inactivo. Opcionalmente puede contener un payload JSON para configuración adicional.
+El estado concreto de un flag en un ambiente específico. Contiene:
+
+- `enabled` — si la flag está activa
+- `value` — el valor de la flag (null para boolean)
+- `publishedAt` — timestamp de la última publicación
+
+Al crear una flag nueva, se generan automáticamente `flag_values` para todos los ambientes existentes del proyecto.
+
+## Draft vs Published
+
+Flux tiene un concepto de draft/published para control operacional del equipo:
+
+- **Draft**: Estado editable. Los cambios se hacen aquí.
+- **Published**: Estado marcado como "aprobado" por alguien con permiso `flag:publish`.
+
+Esto es un workflow de equipo — el SDK siempre sirve el estado actual de la flag, sin importar si fue publicada o no. La publicación es una señal para el equipo de que ese cambio fue revisado/aprobado.
 
 ## SDK API Key
 
-Cada ambiente tiene una o más API keys para el SDK. Las keys se hashean con bcrypt y solo se muestran una vez al crearse. Se usan para autenticar las peticiones del SDK.
+Cada ambiente tiene una o más API keys para el SDK. Las keys:
+
+- Se hashean con bcrypt y solo se muestran **una vez** al crearse.
+- Se usan para autenticar las peticiones del SDK (header `X-Api-Key`).
+- Pueden revocarse (invalidación inmediata del cache).
+- Son específicas de un ambiente — una key de `Development` solo accede a flags de ese ambiente.
+
+## Roles y permisos
+
+Flux usa un modelo de permission strings. Cada usuario tiene un rol que otorga un set de permisos:
+
+| Rol             | Alcance   | Permisos                              |
+| --------------- | --------- | ------------------------------------- |
+| `super_admin`   | Global    | Todos los permisos de todos los tenants |
+| `tenant_admin`  | Tenant    | CRUD total dentro de su tenant        |
+| `editor`        | Tenant    | Flags, environments, SDK keys         |
+| `viewer`        | Tenant    | Solo lectura                          |
+
+Los permisos se verifican con guards: `JwtAuthGuard` → `PermissionsGuard` → `TenantGuard`. Este último asegura que un usuario solo accede a recursos de su propio tenant.
+
+## Audit Log
+
+Toda acción de escritura (crear, actualizar, eliminar, publicar) se registra automáticamente en un log de auditoría inmutable por tenant. Incluye:
+
+- Quién (user ID + email snapshot)
+- Qué (action + entity type + entity ID)
+- Cuándo (timestamp)
+- Detalles (payload del cambio como JSON)
+
+## Billing / Planes
+
+Flux ofrece tres planes:
+
+| Plan      | Precio            | Proyectos | Ambientes/proyecto | Flags/proyecto | Evaluaciones/mes |
+| --------- | ----------------- | --------- | ------------------ | -------------- | ---------------- |
+| Starter   | $0/mes            | 1         | 2                  | 10             | 10,000           |
+| Studio    | $49/mes (flat)    | 10        | 5                  | 100            | 500,000          |
+| Scale     | $99/mes + overage | Ilimitados| Ilimitados         | Ilimitados     | 5,000,000+       |
+
+Los límites se verifican al crear recursos. El uso (evaluaciones) se trackea con un counter batched que acumula en memoria y persiste periódicamente.
