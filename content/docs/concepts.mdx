@@ -1,0 +1,37 @@
+---
+title: Conceptos
+description: Modelo de datos y jerarquía de entidades en Flux.
+---
+
+## Jerarquía
+
+```
+Tenant
+└── Project
+    └── Environment
+        └── Flag Value
+```
+
+## Tenant
+
+Un tenant es la unidad de aislamiento principal. Cada tenant tiene sus propios proyectos, usuarios y configuración de billing.
+
+## Project
+
+Un proyecto agrupa los feature flags de una aplicación o servicio. Un tenant puede tener múltiples proyectos (según su plan).
+
+## Environment
+
+Cada proyecto tiene uno o más ambientes (por ejemplo: `development`, `staging`, `production`). Los flags se evalúan por ambiente — puedes tener un flag activo en staging pero apagado en producción.
+
+## Flag
+
+Un feature flag es un interruptor con nombre que controla si una funcionalidad está habilitada. Los flags son globales al proyecto, pero su **valor** depende del ambiente.
+
+## Flag Value
+
+El estado concreto de un flag en un ambiente específico: activo o inactivo. Opcionalmente puede contener un payload JSON para configuración adicional.
+
+## SDK API Key
+
+Cada ambiente tiene una o más API keys para el SDK. Las keys se hashean con bcrypt y solo se muestran una vez al crearse. Se usan para autenticar las peticiones del SDK.

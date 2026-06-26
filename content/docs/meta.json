@@ -1,0 +1,13 @@
+{
+  "title": "Flux",
+  "pages": [
+    "index",
+    "getting-started",
+    "concepts",
+    "---SDK---",
+    "sdk",
+    "---API---",
+    "api"
+  ],
+  "defaultOpen": true
+}

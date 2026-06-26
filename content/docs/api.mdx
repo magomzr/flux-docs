@@ -1,0 +1,58 @@
+---
+title: API Reference
+description: Endpoints REST del backend de Flux.
+---
+
+La API de Flux se divide en dos áreas principales:
+
+## Dashboard API
+
+Endpoints autenticados con JWT para gestionar la plataforma desde el dashboard.
+
+### Auth
+
+- `POST /auth/login` — Iniciar sesión
+- `POST /auth/refresh` — Renovar token
+
+### Tenants
+
+- `POST /tenants` — Crear tenant
+- `GET /tenants/:id` — Obtener tenant
+
+### Projects
+
+- `GET /projects` — Listar proyectos del tenant
+- `POST /projects` — Crear proyecto
+- `PATCH /projects/:id` — Actualizar proyecto
+- `DELETE /projects/:id` — Eliminar proyecto
+
+### Environments
+
+- `GET /projects/:projectId/environments` — Listar ambientes
+- `POST /projects/:projectId/environments` — Crear ambiente
+
+### Flags
+
+- `GET /projects/:projectId/flags` — Listar flags
+- `POST /projects/:projectId/flags` — Crear flag
+- `PATCH /flags/:id` — Actualizar flag
+- `DELETE /flags/:id` — Eliminar flag
+
+### Flag Values
+
+- `GET /environments/:envId/flag-values` — Obtener valores de flags en un ambiente
+- `PATCH /flag-values/:id` — Actualizar valor de flag
+
+### SDK Keys
+
+- `POST /environments/:envId/sdk-keys` — Generar key
+- `DELETE /sdk-keys/:id` — Revocar key
+
+## SDK API
+
+Endpoint público autenticado con SDK API key.
+
+### Evaluate Flags
+
+- `GET /sdk/flags` — Obtener todos los flags del ambiente (soporta ETag / `If-None-Match`)
+- `GET /sdk/flags/stream` — SSE para recibir cambios en tiempo real

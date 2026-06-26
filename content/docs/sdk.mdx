@@ -1,0 +1,73 @@
+---
+title: SDK
+description: Integra Flux en tu aplicación con el SDK.
+---
+
+El SDK de Flux permite evaluar feature flags en tu aplicación con latencia mínima. Soporta cache local, ETag para condicional GET, y Server-Sent Events para actualizaciones en tiempo real.
+
+## Instalación
+
+```bash
+npm install @flux/js
+```
+
+## Uso básico
+
+```typescript
+import { FluxClient } from "@flux/js";
+
+const flux = new FluxClient({
+  apiKey: "tu-sdk-api-key",
+  baseUrl: "https://tu-instancia-flux.com",
+});
+
+await flux.initialize();
+
+if (flux.isEnabled("nueva-funcionalidad")) {
+  // mostrar la nueva funcionalidad
+}
+```
+
+## Tiempo real (SSE)
+
+```typescript
+const flux = new FluxClient({
+  apiKey: "tu-sdk-api-key",
+  baseUrl: "https://tu-instancia-flux.com",
+  realtime: true, // habilita SSE
+});
+
+flux.on("change", (flags) => {
+  console.log("Flags actualizados:", flags);
+});
+```
+
+## Angular
+
+```bash
+npm install @flux/angular
+```
+
+```typescript
+import { provideFlux } from "@flux/angular";
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideFlux({
+      apiKey: "tu-sdk-api-key",
+      baseUrl: "https://tu-instancia-flux.com",
+    }),
+  ],
+};
+```
+
+```typescript
+import { FluxService } from '@flux/angular';
+
+@Component({ ... })
+export class MyComponent {
+  private flux = inject(FluxService);
+
+  showFeature = this.flux.isEnabled('nueva-funcionalidad');
+}
+```

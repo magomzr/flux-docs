@@ -1,0 +1,30 @@
+---
+title: Introducción
+description: Documentación de Flux — plataforma de feature flags para equipos de desarrollo.
+---
+
+Flux es una plataforma SaaS multi-tenant para gestionar feature flags en tus proyectos, ambientes y equipos. Activa o desactiva funcionalidades desde un dashboard, y tus aplicaciones reciben los cambios en tiempo real a través de un SDK liviano.
+
+## ¿Por qué Flux?
+
+- **Control sin deploy** — Cambia lo que está activo en producción sin tocar código ni hacer rollback.
+- **Multi-tenant** — Cada tenant tiene sus proyectos, ambientes y flags aislados.
+- **SDK liviano** — Evaluación de flags en milisegundos con cache en memoria y soporte ETag.
+- **Tiempo real** — Cambios propagados vía Server-Sent Events (SSE) sin polling.
+
+## Stack
+
+| Capa          | Tecnología                       |
+| ------------- | -------------------------------- |
+| Backend       | NestJS + TypeScript              |
+| Base de datos | PostgreSQL (Drizzle ORM)         |
+| Auth          | JWT RS256 + bcrypt               |
+| Frontend      | Angular 21 (standalone, signals) |
+| Estilos       | Tailwind CSS v4                  |
+
+## Empieza aquí
+
+- [Instalación](/docs/getting-started) — Levanta Flux localmente en minutos.
+- [Conceptos](/docs/concepts) — Tenants, proyectos, ambientes y flags.
+- [SDK](/docs/sdk) — Integra Flux en tu aplicación.
+- [API Reference](/docs/api) — Endpoints REST disponibles.

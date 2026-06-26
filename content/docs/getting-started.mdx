@@ -1,0 +1,52 @@
+---
+title: Instalación
+description: Cómo levantar Flux en desarrollo local.
+---
+
+## Requisitos
+
+- Node.js 22+
+- pnpm 11+
+- PostgreSQL 17
+- Podman o Docker (opcional, para compose)
+
+## Backend (API)
+
+```bash
+cd api
+cp .env.example .env   # Completa DATABASE_URL y las claves JWT
+pnpm install
+pnpm db:migrate
+pnpm seed:admin        # Crea el super_admin inicial (solo la primera vez)
+pnpm start:dev
+```
+
+El servidor arranca en `http://localhost:3000`.
+
+### seed:admin
+
+Crea el usuario `super_admin` inicial. Solo es necesario ejecutarlo una vez por base de datos nueva.
+
+```bash
+# Usa ADMIN_EMAIL y ADMIN_PASSWORD de .env:
+pnpm seed:admin
+
+# O pásalos explícitamente:
+ADMIN_EMAIL=mario@flux.com ADMIN_PASSWORD=secret123 pnpm seed:admin
+```
+
+**Protecciones:**
+
+- Si ya existe un `super_admin`, no hace nada.
+- Nunca actualiza un usuario existente — solo inserta.
+- El password viene de variables de entorno, nunca hardcodeado.
+
+## Frontend (Dashboard)
+
+```bash
+cd web
+pnpm install
+pnpm start
+```
+
+El dashboard arranca en `http://localhost:4200`.
