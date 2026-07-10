@@ -1,5 +1,5 @@
 ---
-title: API Reference
+title: Endpoints
 description: Endpoints REST del backend de Flux.
 ---
 
@@ -21,113 +21,113 @@ El SDK API usa una API key en el header `X-Api-Key`.
 
 ### Auth
 
-| Método | Endpoint              | Descripción                              |
-| ------ | --------------------- | ---------------------------------------- |
-| POST   | `/auth/login`         | Iniciar sesión (devuelve tokens)         |
-| POST   | `/auth/refresh`       | Renovar access token                     |
-| POST   | `/auth/logout`        | Revocar refresh token                    |
-| PATCH  | `/users/me/password`  | Cambiar contraseña del usuario autenticado |
+| Método | Endpoint             | Descripción                                |
+| ------ | -------------------- | ------------------------------------------ |
+| POST   | `/auth/login`        | Iniciar sesión (devuelve tokens)           |
+| POST   | `/auth/refresh`      | Renovar access token                       |
+| POST   | `/auth/logout`       | Revocar refresh token                      |
+| PATCH  | `/users/me/password` | Cambiar contraseña del usuario autenticado |
 
 ### Tenants
 
-| Método | Endpoint                   | Descripción            | Permiso         |
-| ------ | -------------------------- | ---------------------- | --------------- |
-| POST   | `/tenants`                 | Crear tenant           | `tenant:insert` |
-| GET    | `/tenants`                 | Listar todos           | `tenant:read`   |
-| GET    | `/tenants/:id`             | Obtener por ID         | `tenant:read`   |
-| PATCH  | `/tenants/:id`             | Actualizar             | `tenant:update` |
-| PATCH  | `/tenants/:id/deactivate`  | Desactivar (soft)      | `tenant:delete` |
-| DELETE | `/tenants/:id`             | Eliminar permanente    | `tenant:delete` |
+| Método | Endpoint                  | Descripción         | Permiso         |
+| ------ | ------------------------- | ------------------- | --------------- |
+| POST   | `/tenants`                | Crear tenant        | `tenant:insert` |
+| GET    | `/tenants`                | Listar todos        | `tenant:read`   |
+| GET    | `/tenants/:id`            | Obtener por ID      | `tenant:read`   |
+| PATCH  | `/tenants/:id`            | Actualizar          | `tenant:update` |
+| PATCH  | `/tenants/:id/deactivate` | Desactivar (soft)   | `tenant:delete` |
+| DELETE | `/tenants/:id`            | Eliminar permanente | `tenant:delete` |
 
 ### Projects
 
 Anidados bajo un tenant.
 
-| Método | Endpoint                                 | Descripción            | Permiso          |
-| ------ | ---------------------------------------- | ---------------------- | ---------------- |
-| POST   | `/tenants/:tenantId/projects`            | Crear proyecto         | `project:write`  |
-| GET    | `/tenants/:tenantId/projects`            | Listar del tenant      | `project:read`   |
-| GET    | `/tenants/:tenantId/projects/:id`        | Obtener por ID         | `project:read`   |
-| PATCH  | `/tenants/:tenantId/projects/:id`        | Actualizar             | `project:write`  |
-| PATCH  | `/tenants/:tenantId/projects/:id/deactivate` | Desactivar         | `project:write`  |
-| DELETE | `/tenants/:tenantId/projects/:id`        | Eliminar permanente    | `project:write`  |
+| Método | Endpoint                                     | Descripción         | Permiso         |
+| ------ | -------------------------------------------- | ------------------- | --------------- |
+| POST   | `/tenants/:tenantId/projects`                | Crear proyecto      | `project:write` |
+| GET    | `/tenants/:tenantId/projects`                | Listar del tenant   | `project:read`  |
+| GET    | `/tenants/:tenantId/projects/:id`            | Obtener por ID      | `project:read`  |
+| PATCH  | `/tenants/:tenantId/projects/:id`            | Actualizar          | `project:write` |
+| PATCH  | `/tenants/:tenantId/projects/:id/deactivate` | Desactivar          | `project:write` |
+| DELETE | `/tenants/:tenantId/projects/:id`            | Eliminar permanente | `project:write` |
 
 ### Environments
 
 Anidados bajo un proyecto.
 
-| Método | Endpoint                                    | Descripción            | Permiso             |
-| ------ | ------------------------------------------- | ---------------------- | ------------------- |
-| POST   | `/projects/:projectId/environments`         | Crear ambiente         | `environment:write` |
-| GET    | `/projects/:projectId/environments`         | Listar del proyecto    | `environment:read`  |
-| GET    | `/projects/:projectId/environments/:id`     | Obtener por ID         | `environment:read`  |
-| PATCH  | `/projects/:projectId/environments/:id`     | Actualizar             | `environment:write` |
-| DELETE | `/projects/:projectId/environments/:id`     | Eliminar permanente    | `environment:write` |
+| Método | Endpoint                                | Descripción         | Permiso             |
+| ------ | --------------------------------------- | ------------------- | ------------------- |
+| POST   | `/projects/:projectId/environments`     | Crear ambiente      | `environment:write` |
+| GET    | `/projects/:projectId/environments`     | Listar del proyecto | `environment:read`  |
+| GET    | `/projects/:projectId/environments/:id` | Obtener por ID      | `environment:read`  |
+| PATCH  | `/projects/:projectId/environments/:id` | Actualizar          | `environment:write` |
+| DELETE | `/projects/:projectId/environments/:id` | Eliminar permanente | `environment:write` |
 
 ### Flags
 
 Anidados bajo un proyecto.
 
-| Método | Endpoint                            | Descripción            | Permiso        |
-| ------ | ----------------------------------- | ---------------------- | -------------- |
-| POST   | `/projects/:projectId/flags`        | Crear flag             | `flag:write`   |
-| GET    | `/projects/:projectId/flags`        | Listar del proyecto    | `flag:read`    |
-| GET    | `/projects/:projectId/flags/:id`    | Obtener por ID         | `flag:read`    |
-| PATCH  | `/projects/:projectId/flags/:id`    | Actualizar             | `flag:write`   |
-| DELETE | `/projects/:projectId/flags/:id`    | Eliminar permanente    | `flag:write`   |
+| Método | Endpoint                         | Descripción         | Permiso      |
+| ------ | -------------------------------- | ------------------- | ------------ |
+| POST   | `/projects/:projectId/flags`     | Crear flag          | `flag:write` |
+| GET    | `/projects/:projectId/flags`     | Listar del proyecto | `flag:read`  |
+| GET    | `/projects/:projectId/flags/:id` | Obtener por ID      | `flag:read`  |
+| PATCH  | `/projects/:projectId/flags/:id` | Actualizar          | `flag:write` |
+| DELETE | `/projects/:projectId/flags/:id` | Eliminar permanente | `flag:write` |
 
 ### Flag Values
 
 El valor de una flag en un ambiente específico.
 
-| Método | Endpoint                                                      | Descripción              | Permiso         |
-| ------ | ------------------------------------------------------------- | ------------------------ | --------------- |
-| GET    | `/projects/:projectId/flags/:flagId/values/:environmentId`    | Obtener valor            | `flag:read`     |
-| PATCH  | `/projects/:projectId/flags/:flagId/values/:environmentId`    | Actualizar valor         | `flag:write`    |
-| POST   | `/projects/:projectId/flags/:flagId/values/:environmentId/publish` | Publicar valor      | `flag:publish`  |
+| Método | Endpoint                                                           | Descripción      | Permiso        |
+| ------ | ------------------------------------------------------------------ | ---------------- | -------------- |
+| GET    | `/projects/:projectId/flags/:flagId/values/:environmentId`         | Obtener valor    | `flag:read`    |
+| PATCH  | `/projects/:projectId/flags/:flagId/values/:environmentId`         | Actualizar valor | `flag:write`   |
+| POST   | `/projects/:projectId/flags/:flagId/values/:environmentId/publish` | Publicar valor   | `flag:publish` |
 
 ### SDK Keys
 
 Claves para autenticar el SDK. Anidadas bajo un ambiente.
 
-| Método | Endpoint                                                          | Descripción            | Permiso             |
-| ------ | ----------------------------------------------------------------- | ---------------------- | ------------------- |
-| POST   | `/projects/:projectId/environments/:environmentId/keys`           | Generar key            | `environment:write` |
-| GET    | `/projects/:projectId/environments/:environmentId/keys`           | Listar keys            | `environment:read`  |
-| POST   | `/projects/:projectId/environments/:environmentId/keys/:id/revoke`| Revocar key            | `environment:write` |
-| DELETE | `/projects/:projectId/environments/:environmentId/keys/:id`       | Eliminar permanente    | `environment:write` |
+| Método | Endpoint                                                           | Descripción         | Permiso             |
+| ------ | ------------------------------------------------------------------ | ------------------- | ------------------- |
+| POST   | `/projects/:projectId/environments/:environmentId/keys`            | Generar key         | `environment:write` |
+| GET    | `/projects/:projectId/environments/:environmentId/keys`            | Listar keys         | `environment:read`  |
+| POST   | `/projects/:projectId/environments/:environmentId/keys/:id/revoke` | Revocar key         | `environment:write` |
+| DELETE | `/projects/:projectId/environments/:environmentId/keys/:id`        | Eliminar permanente | `environment:write` |
 
 ### Users
 
 Usuarios de un tenant.
 
-| Método | Endpoint                        | Descripción            | Permiso        |
-| ------ | ------------------------------- | ---------------------- | -------------- |
-| POST   | `/tenants/:tenantId/users`      | Crear usuario          | `user:write`   |
-| GET    | `/tenants/:tenantId/users`      | Listar del tenant      | `user:read`    |
-| GET    | `/tenants/:tenantId/users/:id`  | Obtener por ID         | `user:read`    |
-| PATCH  | `/tenants/:tenantId/users/:id`  | Actualizar             | `user:write`   |
-| DELETE | `/tenants/:tenantId/users/:id`  | Eliminar               | `user:delete`  |
+| Método | Endpoint                       | Descripción       | Permiso       |
+| ------ | ------------------------------ | ----------------- | ------------- |
+| POST   | `/tenants/:tenantId/users`     | Crear usuario     | `user:write`  |
+| GET    | `/tenants/:tenantId/users`     | Listar del tenant | `user:read`   |
+| GET    | `/tenants/:tenantId/users/:id` | Obtener por ID    | `user:read`   |
+| PATCH  | `/tenants/:tenantId/users/:id` | Actualizar        | `user:write`  |
+| DELETE | `/tenants/:tenantId/users/:id` | Eliminar          | `user:delete` |
 
 ### Billing
 
-| Método | Endpoint                                         | Descripción                  | Permiso          |
-| ------ | ------------------------------------------------ | ---------------------------- | ---------------- |
-| POST   | `/plans`                                         | Crear/upsert plan            | `billing:write`  |
-| GET    | `/plans`                                         | Listar planes                | `billing:read`   |
-| GET    | `/plans/:planId`                                 | Obtener plan                 | `billing:read`   |
-| GET    | `/billing/estimate`                              | Calculadora de costo         | `billing:read`   |
-| POST   | `/tenants/:tenantId/billing/subscribe`           | Suscribir tenant a plan      | `billing:write`  |
-| GET    | `/tenants/:tenantId/billing/subscription`        | Suscripción activa           | `billing:read`   |
-| GET    | `/tenants/:tenantId/billing/subscriptions`       | Historial de suscripciones   | `billing:read`   |
-| GET    | `/tenants/:tenantId/billing/usage`               | Uso actual del periodo       | `billing:read`   |
-| GET    | `/tenants/:tenantId/billing/usage/history`       | Historial de uso             | `billing:read`   |
+| Método | Endpoint                                   | Descripción                | Permiso         |
+| ------ | ------------------------------------------ | -------------------------- | --------------- |
+| POST   | `/plans`                                   | Crear/upsert plan          | `billing:write` |
+| GET    | `/plans`                                   | Listar planes              | `billing:read`  |
+| GET    | `/plans/:planId`                           | Obtener plan               | `billing:read`  |
+| GET    | `/billing/estimate`                        | Calculadora de costo       | `billing:read`  |
+| POST   | `/tenants/:tenantId/billing/subscribe`     | Suscribir tenant a plan    | `billing:write` |
+| GET    | `/tenants/:tenantId/billing/subscription`  | Suscripción activa         | `billing:read`  |
+| GET    | `/tenants/:tenantId/billing/subscriptions` | Historial de suscripciones | `billing:read`  |
+| GET    | `/tenants/:tenantId/billing/usage`         | Uso actual del periodo     | `billing:read`  |
+| GET    | `/tenants/:tenantId/billing/usage/history` | Historial de uso           | `billing:read`  |
 
 ### Audit Log
 
-| Método | Endpoint                       | Descripción                           | Permiso        |
-| ------ | ------------------------------ | ------------------------------------- | -------------- |
-| GET    | `/tenants/:tenantId/audit`     | Consultar log de auditoría            | `audit:read`   |
+| Método | Endpoint                   | Descripción                | Permiso      |
+| ------ | -------------------------- | -------------------------- | ------------ |
+| GET    | `/tenants/:tenantId/audit` | Consultar log de auditoría | `audit:read` |
 
 Query params: `entityType`, `entityId`, `userId`, `limit` (1-100), `offset`.
 
@@ -137,11 +137,11 @@ Query params: `entityType`, `entityId`, `userId`, `limit` (1-100), `offset`.
 
 Endpoints públicos autenticados con API key (`X-Api-Key` header).
 
-| Método | Endpoint           | Descripción                                      |
-| ------ | ------------------ | ------------------------------------------------ |
-| GET    | `/sdk/flags`       | Todas las flags del ambiente (soporta ETag)      |
-| GET    | `/sdk/flags/:key`  | Flag individual por key                          |
-| GET    | `/sdk/stream`      | SSE para cambios en tiempo real (plan Studio+)   |
+| Método | Endpoint          | Descripción                                    |
+| ------ | ----------------- | ---------------------------------------------- |
+| GET    | `/sdk/flags`      | Todas las flags del ambiente (soporta ETag)    |
+| GET    | `/sdk/flags/:key` | Flag individual por key                        |
+| GET    | `/sdk/stream`     | SSE para cambios en tiempo real (plan Studio+) |
 
 ### ETag / Conditional GET
 
@@ -165,14 +165,14 @@ Disponible desde el plan Studio. Incluye heartbeat cada 30s para mantener la con
 
 ## Códigos de respuesta
 
-| Código | Significado                         |
-| ------ | ----------------------------------- |
-| 200    | OK                                  |
-| 201    | Creado                              |
-| 204    | Sin contenido (delete exitoso)      |
-| 304    | Not Modified (ETag match)           |
-| 400    | Bad Request (validación fallida)    |
-| 401    | No autenticado                      |
-| 403    | Sin permisos                        |
-| 404    | No encontrado                       |
-| 409    | Conflicto (recurso ya existe)       |
+| Código | Significado                      |
+| ------ | -------------------------------- |
+| 200    | OK                               |
+| 201    | Creado                           |
+| 204    | Sin contenido (delete exitoso)   |
+| 304    | Not Modified (ETag match)        |
+| 400    | Bad Request (validación fallida) |
+| 401    | No autenticado                   |
+| 403    | Sin permisos                     |
+| 404    | No encontrado                    |
+| 409    | Conflicto (recurso ya existe)    |

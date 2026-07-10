@@ -1,5 +1,5 @@
 ---
-title: SDK
+title: Instalación
 description: Integra Flux en tu aplicación con el SDK oficial.
 ---
 
@@ -59,13 +59,13 @@ Momentos ideales para llamar `refresh()`:
 
 ## Configuración
 
-| Opción        | Tipo       | Requerido | Default        | Descripción                                               |
-| ------------- | ---------- | --------- | -------------- | --------------------------------------------------------- |
-| `apiKey`      | `string`   | ✓         | —              | SDK API key del ambiente                                  |
-| `baseUrl`     | `string`   | ✓         | —              | URL base del servidor Flux                                |
-| `defaults`    | `object`   | —         | `{}`           | Valores por defecto por flag key                          |
-| `onUpdate`    | `function` | —         | —              | Callback ejecutado después de cada fetch exitoso          |
-| `autoRefresh` | `number`   | —         | `0` (disabled) | Intervalo en ms para refresh automático en background     |
+| Opción        | Tipo       | Requerido | Default        | Descripción                                           |
+| ------------- | ---------- | --------- | -------------- | ----------------------------------------------------- |
+| `apiKey`      | `string`   | ✓         | —              | SDK API key del ambiente                              |
+| `baseUrl`     | `string`   | ✓         | —              | URL base del servidor Flux                            |
+| `defaults`    | `object`   | —         | `{}`           | Valores por defecto por flag key                      |
+| `onUpdate`    | `function` | —         | —              | Callback ejecutado después de cada fetch exitoso      |
+| `autoRefresh` | `number`   | —         | `0` (disabled) | Intervalo en ms para refresh automático en background |
 
 ## onUpdate — reaccionar a cambios
 
@@ -98,16 +98,16 @@ Está deshabilitado por defecto. Para la mayoría de casos, `refresh()` manual e
 
 ## API del cliente
 
-| Método                     | Retorna            | Descripción                                  |
-| -------------------------- | ------------------ | -------------------------------------------- |
-| `initialize()`            | `Promise<void>`    | Carga flags del servidor. Llamar una vez.    |
-| `refresh()`               | `Promise<void>`    | Refresca flags (ETag-based).                 |
-| `isEnabled(key)`          | `boolean`          | Flag boolean habilitada/deshabilitada.       |
-| `getVariant<T>(key)`      | `T \| null`        | Valor de flag no-boolean (string/number/json). |
-| `getFlag(key)`            | `Flag \| null`     | Flag completa con metadatos.                 |
-| `getAllFlags()`           | `FlagMap`           | Mapa de todas las flags en cache.            |
-| `isReady()`              | `boolean`           | `true` si el cliente fue inicializado.       |
-| `destroy()`              | `void`              | Detiene auto-refresh y limpia recursos.      |
+| Método               | Retorna         | Descripción                                    |
+| -------------------- | --------------- | ---------------------------------------------- |
+| `initialize()`       | `Promise<void>` | Carga flags del servidor. Llamar una vez.      |
+| `refresh()`          | `Promise<void>` | Refresca flags (ETag-based).                   |
+| `isEnabled(key)`     | `boolean`       | Flag boolean habilitada/deshabilitada.         |
+| `getVariant<T>(key)` | `T \| null`     | Valor de flag no-boolean (string/number/json). |
+| `getFlag(key)`       | `Flag \| null`  | Flag completa con metadatos.                   |
+| `getAllFlags()`      | `FlagMap`       | Mapa de todas las flags en cache.              |
+| `isReady()`          | `boolean`       | `true` si el cliente fue inicializado.         |
+| `destroy()`          | `void`          | Detiene auto-refresh y limpia recursos.        |
 
 ## Tipos
 
@@ -124,11 +124,11 @@ type FlagMap = Record<string, Flag>;
 
 ### Interpretación de flags por tipo
 
-| Tipo      | `enabled`       | `value`                        |
-| --------- | --------------- | ------------------------------ |
-| `boolean` | **es** el valor | siempre `null`                 |
-| `string`  | controla si está activa | contenido textual       |
-| `number`  | controla si está activa | contenido numérico      |
+| Tipo      | `enabled`               | `value`                        |
+| --------- | ----------------------- | ------------------------------ |
+| `boolean` | **es** el valor         | siempre `null`                 |
+| `string`  | controla si está activa | contenido textual              |
+| `number`  | controla si está activa | contenido numérico             |
 | `json`    | controla si está activa | objeto serializado como string |
 
 Para boolean flags usa `isEnabled(key)`. Para las demás usa `getVariant<T>(key)` — retorna `null` si la flag está deshabilitada.
@@ -138,11 +138,7 @@ Para boolean flags usa `isEnabled(key)`. Para las demás usa `getVariant<T>(key)
 ### 1. Configurar en `app.config.ts`
 
 ```typescript
-import {
-  ApplicationConfig,
-  provideAppInitializer,
-  inject,
-} from "@angular/core";
+import { ApplicationConfig, provideAppInitializer, inject } from "@angular/core";
 import { FluxClient } from "@magomzr/flux-sdk";
 import { environment } from "./environments/environment";
 
@@ -201,9 +197,7 @@ import { filter } from "rxjs";
 const router = inject(Router);
 const flux = inject(FluxClient);
 
-router.events
-  .pipe(filter((e) => e instanceof NavigationEnd))
-  .subscribe(() => flux.refresh());
+router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => flux.refresh());
 ```
 
 Esto refresca flags en cada navegación — barato (ETag), y asegura que el usuario siempre tenga la configuración más reciente sin polling.

@@ -1,31 +1,30 @@
 ---
 title: Introducción
-description: Documentación de Flux — plataforma de feature flags para equipos de desarrollo.
 ---
 
-Flux es una plataforma SaaS multi-tenant para gestionar feature flags en tus proyectos, ambientes y equipos. Activa o desactiva funcionalidades desde un dashboard, y tus aplicaciones reciben los cambios en tiempo real a través de un SDK liviano.
+Flux es una plataforma SaaS multi-tenant para gestionar feature flags en proyectos, por ambientes y por equipos. Puedes activar o desactivar features desde un dashboard interactivo, donde tus aplicaciones reciben los cambios inmediatamente por medio de un SDK liviano.
 
-## ¿Por qué Flux?
+## Ventajas
 
-- **Control sin deploy** — Cambia lo que está activo en producción sin tocar código ni hacer rollback.
-- **Multi-tenant** — Cada tenant tiene sus proyectos, ambientes y flags aislados.
-- **SDK liviano** — Evaluación de flags en milisegundos con cache en memoria y ETag conditional GET.
-- **On-demand** — El SDK carga flags una vez y refresca cuando tu app lo decide, sin polling innecesario.
-- **SSE disponible** — Cambios en tiempo real vía Server-Sent Events para planes Studio+.
+- **Control sin deploy**. Cambia lo que puede estar activo en producción sin tocar código ni hacer rollbacks.
+- **Multi-tenant**. Cada cliente tiene sus proyectos, ambientes y flags aislados.
+- **SDK liviano**. La evaluación de flags se hace en milisegundos, con caché en memoria y ETag conditional GET.
+- **On-demand**. El SDK carga tu configuración una vez y refresca cuando tu app lo decide, sin polling innecesario ni consumos intensivos.
+- **SSE disponible**. En caso de requerirlo, puedes optar por hacer cambios en tiempo real vía Server-Sent Events (planes Studio+).
 
 ## Stack
 
-| Capa          | Tecnología                       |
-| ------------- | -------------------------------- |
-| Backend       | NestJS + TypeScript              |
-| Base de datos | PostgreSQL (Drizzle ORM)         |
-| Auth          | JWT RS256 + bcrypt               |
-| Frontend      | Angular 21 (standalone, signals) |
-| Estilos       | Tailwind CSS v4                  |
+| Capa          | Tecnología   |
+| ------------- | ------------ |
+| Backend       | NestJS       |
+| Base de datos | PostgreSQL   |
+| Auth          | JWT, RS256   |
+| Frontend      | Angular 21+  |
+| Estilos       | Tailwind CSS |
 
 ## Empieza aquí
 
-- [Instalación](/docs/getting-started) — Levanta Flux localmente en minutos.
-- [Conceptos](/docs/concepts) — Tenants, proyectos, ambientes y flags.
-- [SDK](/docs/sdk) — Integra Flux en tu aplicación.
-- [API Reference](/docs/api) — Endpoints REST disponibles.
+- [Instalación](/docs/getting-started): Levanta Flux rápidamente en local.
+- [Conceptos](/docs/concepts): Entiende los tenants, proyectos, ambientes y flags.
+- [SDK](/docs/sdk): Aprende cómo integrar Flux en tu aplicación.
+- [API Reference](/docs/api): Endpoints REST disponibles.

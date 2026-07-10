@@ -1,5 +1,5 @@
 ---
-title: Conceptos
+title: Conceptos clave
 description: Modelo de datos, jerarquía de entidades y comportamiento en Flux.
 ---
 
@@ -35,12 +35,12 @@ Un feature flag es un identificador con un tipo asociado. Los flags son globales
 
 ### Tipos de flag
 
-| Tipo      | `enabled`                    | `value`                                   | Ejemplo de uso                     |
-| --------- | ---------------------------- | ----------------------------------------- | ---------------------------------- |
-| `boolean` | **es** el valor de la flag   | siempre `null`                            | Mostrar/ocultar una feature        |
-| `string`  | controla si está activa      | contenido textual                         | Texto de un banner, títulos        |
-| `number`  | controla si está activa      | contenido numérico                        | Porcentaje de rollout, max items   |
-| `json`    | controla si está activa      | objeto serializado como string            | Configuración compleja             |
+| Tipo      | `enabled`                  | `value`                        | Ejemplo de uso                   |
+| --------- | -------------------------- | ------------------------------ | -------------------------------- |
+| `boolean` | **es** el valor de la flag | siempre `null`                 | Mostrar/ocultar una feature      |
+| `string`  | controla si está activa    | contenido textual              | Texto de un banner, títulos      |
+| `number`  | controla si está activa    | contenido numérico             | Porcentaje de rollout, max items |
+| `json`    | controla si está activa    | objeto serializado como string | Configuración compleja           |
 
 Para boolean flags: `enabled` es toda la información. Para los demás tipos: `enabled` es el interruptor, `value` es el contenido.
 
@@ -76,12 +76,12 @@ Cada ambiente tiene una o más API keys para el SDK. Las keys:
 
 Flux usa un modelo de permission strings. Cada usuario tiene un rol que otorga un set de permisos:
 
-| Rol             | Alcance   | Permisos                              |
-| --------------- | --------- | ------------------------------------- |
-| `super_admin`   | Global    | Todos los permisos de todos los tenants |
-| `tenant_admin`  | Tenant    | CRUD total dentro de su tenant        |
-| `editor`        | Tenant    | Flags, environments, SDK keys         |
-| `viewer`        | Tenant    | Solo lectura                          |
+| Rol            | Alcance | Permisos                                |
+| -------------- | ------- | --------------------------------------- |
+| `super_admin`  | Global  | Todos los permisos de todos los tenants |
+| `tenant_admin` | Tenant  | CRUD total dentro de su tenant          |
+| `editor`       | Tenant  | Flags, environments, SDK keys           |
+| `viewer`       | Tenant  | Solo lectura                            |
 
 Los permisos se verifican con guards: `JwtAuthGuard` → `PermissionsGuard` → `TenantGuard`. Este último asegura que un usuario solo accede a recursos de su propio tenant.
 
@@ -98,10 +98,10 @@ Toda acción de escritura (crear, actualizar, eliminar, publicar) se registra au
 
 Flux ofrece tres planes:
 
-| Plan      | Precio            | Proyectos | Ambientes/proyecto | Flags/proyecto | Evaluaciones/mes |
-| --------- | ----------------- | --------- | ------------------ | -------------- | ---------------- |
-| Starter   | $0/mes            | 1         | 2                  | 10             | 10,000           |
-| Studio    | $49/mes (flat)    | 10        | 5                  | 100            | 500,000          |
-| Scale     | $99/mes + overage | Ilimitados| Ilimitados         | Ilimitados     | 5,000,000+       |
+| Plan    | Precio            | Proyectos  | Ambientes/proyecto | Flags/proyecto | Evaluaciones/mes |
+| ------- | ----------------- | ---------- | ------------------ | -------------- | ---------------- |
+| Starter | $0/mes            | 1          | 2                  | 10             | 10,000           |
+| Studio  | $49/mes (flat)    | 10         | 5                  | 100            | 500,000          |
+| Scale   | $99/mes + overage | Ilimitados | Ilimitados         | Ilimitados     | 5,000,000+       |
 
 Los límites se verifican al crear recursos. El uso (evaluaciones) se trackea con un counter batched que acumula en memoria y persiste periódicamente.

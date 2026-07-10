@@ -1,5 +1,5 @@
 ---
-title: Roles y Permisos
+title: Roles y permisos
 description: Sistema de control de acceso basado en roles y permission strings.
 ---
 
@@ -7,18 +7,19 @@ Flux usa un modelo de autorización basado en **permission strings**. Cada usuar
 
 ## Roles disponibles
 
-| Rol             | Alcance   | Descripción                                          |
-| --------------- | --------- | ---------------------------------------------------- |
-| `super_admin`   | Global    | Acceso total a la plataforma y todos los tenants     |
-| `tenant_admin`  | Tenant    | Administración completa dentro de su tenant          |
-| `editor`        | Tenant    | Gestión de flags, ambientes y SDK keys               |
-| `viewer`        | Tenant    | Solo lectura de todos los recursos del tenant        |
+| Rol            | Alcance | Descripción                                      |
+| -------------- | ------- | ------------------------------------------------ |
+| `super_admin`  | Global  | Acceso total a la plataforma y todos los tenants |
+| `tenant_admin` | Tenant  | Administración completa dentro de su tenant      |
+| `editor`       | Tenant  | Gestión de flags, ambientes y SDK keys           |
+| `viewer`       | Tenant  | Solo lectura de todos los recursos del tenant    |
 
 ## Permisos por rol
 
 ### super_admin
 
 Todos los permisos de todos los tenants. Puede:
+
 - Crear y eliminar tenants
 - Gestionar planes y billing
 - Suscribir tenants a planes
@@ -27,6 +28,7 @@ Todos los permisos de todos los tenants. Puede:
 ### tenant_admin
 
 Permisos completos dentro de su tenant:
+
 - `tenant:read`, `tenant:update`
 - `project:read`, `project:write`
 - `environment:read`, `environment:write`
@@ -38,6 +40,7 @@ Permisos completos dentro de su tenant:
 ### editor
 
 Permisos operativos para el día a día:
+
 - `project:read`
 - `environment:read`, `environment:write`
 - `flag:read`, `flag:write`, `flag:publish`
@@ -46,6 +49,7 @@ Permisos operativos para el día a día:
 ### viewer
 
 Solo lectura:
+
 - `project:read`
 - `environment:read`
 - `flag:read`

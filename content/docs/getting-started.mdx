@@ -1,45 +1,41 @@
 ---
 title: Instalación
-description: Cómo levantar Flux en desarrollo local.
+description: Ejecutando Flux en local.
 ---
 
 ## Requisitos
 
-- Node.js 24+
-- pnpm 11+
-- PostgreSQL 17
-- Podman o Docker (opcional, para la base de datos)
+- Node.js 24+,
+- pnpm 11+,
+- PostgreSQL 17,
+- Podman o Docker (opcional, para la base de datos).
 
 ## Backend (API)
 
 ```bash
 cd api
-cp .env.example .env   # Completa DATABASE_URL y las claves JWT
+cp .env.example .env
 pnpm install
 pnpm db:migrate
-pnpm seed:admin        # Crea el super_admin inicial (solo la primera vez)
+pnpm seed:admin
 pnpm start:dev
 ```
 
-El servidor arranca en `http://localhost:3000`.
+Inicia por defecto en `http://localhost:3000`.
 
 ### seed:admin
 
-Crea el usuario `super_admin` inicial. Solo es necesario ejecutarlo una vez por base de datos nueva.
+Necesitas un usuario `super_admin` inicial como punto de inicio. Este proceso sólo se ejecuta una vez o cuando decides cambiar de base de datos.
 
 ```bash
-# Usa ADMIN_EMAIL y ADMIN_PASSWORD de .env:
+# Las variables ADMIN_EMAIL y ADMIN_PASSWORD pueden venir del archivo .env:
 pnpm seed:admin
 
-# O pásalos explícitamente:
-ADMIN_EMAIL=mario@flux.com ADMIN_PASSWORD=secret123 pnpm seed:admin
+# O se pueden pasar explícitamente:
+ADMIN_EMAIL=johndoe@yourcompany.com ADMIN_PASSWORD=password123 pnpm seed:admin
 ```
 
-**Protecciones:**
-
-- Si ya existe un `super_admin`, no hace nada.
-- Nunca actualiza un usuario existente — solo inserta.
-- El password viene de variables de entorno, nunca hardcodeado.
+Este script no sobreescribe usuarios `super_admin` anteriores.
 
 ## Frontend (Dashboard)
 
@@ -49,4 +45,4 @@ pnpm install
 pnpm start
 ```
 
-El dashboard arranca en `http://localhost:4200`.
+Inicia por defecto en `http://localhost:4200`.
